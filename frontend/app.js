@@ -24,10 +24,10 @@ const fallbackQuotes = {
   ]
 };
 
-// Keep a shuffled queue per topic so quotes do not repeat until all are seen
-const queueByTopic = {};
+const decksByTopic = {};
 let activeTopic = 'Work';
 let currentQuote = fallbackQuotes.Work[0];
+let lastShownQuoteText = '';
 
 function getAvailableTopics() {
   const select = document.querySelector('select');
@@ -49,33 +49,41 @@ function getPoolForTopic(topic) {
     { text: `Stay curious and keep building in ${topic}.`, author: 'Anonymous', topic },
     { text: `Consistent practice turns effort into mastery in ${topic}.`, author: 'Anonymous', topic },
     { text: `Small steps every day create lasting progress in ${topic}.`, author: 'Anonymous', topic },
-    { text: `Clarity grows when you start before feeling ready.`, author: 'Anonymous', topic }
+    { text: `Clarity grows when you start before feeling ready.`, author: 'Anonymous', topic },
+    { text: `Discipline turns big ideas into finished work.`, author: 'Anonymous', topic }
   ];
 }
 
-function shuffleArray(arr) {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
+function createShuffledDeck(pool, avoidText) {
+  const deck = [...pool];
+  for (let i = deck.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
+    [deck[i], deck[j]] = [deck[j], deck[i]];
   }
-  return copy;
+  if (deck.length > 1 && deck[deck.length - 1].text === avoidText) {
+    [deck[deck.length - 1], deck[0]] = [deck[0], deck[deck.length - 1]];
+  }
+  return deck;
 }
 
 function getNextNonRepeatingQuote(topic) {
   const pool = getPoolForTopic(topic);
 
-  if (!queueByTopic[topic] || queueByTopic[topic].length === 0) {
-    let nextQueue = shuffleArray(pool);
-    // Avoid showing the exact same quote twice right across a reshuffle
-    if (nextQueue.length > 1 && nextQueue[nextQueue.length - 1].text === currentQuote.text) {
-      nextQueue.reverse();
-    }
-    queueByTopic[topic] = nextQueue;
+  if (!decksByTopic[topic] || decksByTopic[topic].length === 0) {
+    decksByTopic[topic] = createShuffledDeck(pool, lastShownQuoteText);
   }
 
-  const picked = queueByTopic[topic].pop();
-  return { ...picked, topic };
+  let candidate = decksByTopic[topic].pop();
+
+  if (candidate.text === lastShownQuoteText && pool.length > 1) {
+    const alt = pool.find((item) => item.text !== lastShownQuoteText);
+    if (alt) {
+      candidate = alt;
+    }
+  }
+
+  lastShownQuoteText = candidate.text;
+  return { ...candidate, topic };
 }
 
 function syncTopicControls(topic) {
@@ -83,30 +91,28 @@ function syncTopicControls(topic) {
 
   const select = document.querySelector('select');
   if (select) {
-    const matchingOption = Array.from(select.options).find(
+    const match = Array.from(select.options).find(
       (opt) =>
         opt.value.toLowerCase() === topic.toLowerCase() ||
         opt.textContent.trim().toLowerCase() === topic.toLowerCase()
     );
-    if (matchingOption) {
-      select.value = matchingOption.value;
+    if (match) {
+      select.value = match.value;
     }
   }
 
-  const allTopicsLower = new Set(getAvailableTopics().map((t) => t.toLowerCase()));
+  const knownTopics = new Set(getAvailableTopics().map((t) => t.toLowerCase()));
   document.querySelectorAll('button, span, div, label').forEach((el) => {
     if (el.children.length === 0) {
       const txt = el.textContent.trim();
-      if (txt === 'Topic' || allTopicsLower.has(txt.toLowerCase())) {
-        if (txt !== 'Topic') {
-          el.textContent = topic;
-        }
+      if (txt !== 'Topic' && knownTopics.has(txt.toLowerCase())) {
+        el.textContent = topic;
       }
     }
   });
 }
 
-function displayQuote(quoteObj) {
+function writeQuoteToDOM(quoteObj) {
   currentQuote = quoteObj;
 
   const textEl =
@@ -143,29 +149,36 @@ function displayQuote(quoteObj) {
   }
 }
 
+function showNextQuoteForTopic(topic) {
+  syncTopicControls(topic);
+  const nextQuote = getNextNonRepeatingQuote(topic);
+  writeQuoteToDOM(nextQuote);
+  // Run once more on next tick in case any page script tries to overwrite it immediately
+  setTimeout(() => {
+    if (currentQuote.text === nextQuote.text) {
+      writeQuoteToDOM(nextQuote);
+    }
+  }, 0);
+}
+
 function handleTopicDropdownChange(e) {
   const chosen = (e.target.value || '').trim();
   if (!chosen) return;
-  syncTopicControls(chosen);
-  displayQuote(getNextNonRepeatingQuote(chosen));
+  showNextQuoteForTopic(chosen);
 }
 
 function handleTopicButtonClick() {
   const topicList = getAvailableTopics();
-  const currentIdx = topicList.findIndex((t) => t.toLowerCase() === activeTopic.toLowerCase());
-  const nextTopic = topicList[(currentIdx + 1) % topicList.length];
-  syncTopicControls(nextTopic);
-  displayQuote(getNextNonRepeatingQuote(nextTopic));
+  const idx = topicList.findIndex((t) => t.toLowerCase() === activeTopic.toLowerCase());
+  const nextTopic = topicList[(idx + 1) % topicList.length];
+  showNextQuoteForTopic(nextTopic);
 }
 
 function handleNewQuoteClick() {
   const select = document.querySelector('select');
-  const selectedVal = select && select.value ? select.value.trim() : activeTopic;
-  const topicToUse =
-    selectedVal && selectedVal.toLowerCase() !== 'topic' ? selectedVal : activeTopic;
-
-  syncTopicControls(topicToUse);
-  displayQuote(getNextNonRepeatingQuote(topicToUse));
+  const val = select && select.value ? select.value.trim() : activeTopic;
+  const topic = val && val.toLowerCase() !== 'topic' ? val : activeTopic;
+  showNextQuoteForTopic(topic);
 }
 
 function handleCopyClick() {
@@ -258,22 +271,29 @@ async function handleSaveClick() {
   }
 }
 
+function replaceWithCleanButton(btn, handler) {
+  const fresh = btn.cloneNode(true);
+  btn.parentNode.replaceChild(fresh, btn);
+  fresh.addEventListener('click', handler);
+  return fresh;
+}
+
 function bindEvents() {
   const select = document.querySelector('select');
   if (select) {
     select.addEventListener('change', handleTopicDropdownChange);
   }
 
-  document.querySelectorAll('button').forEach((btn) => {
+  Array.from(document.querySelectorAll('button')).forEach((btn) => {
     const label = btn.textContent.trim().toLowerCase();
     if (label.includes('new quote')) {
-      btn.addEventListener('click', handleNewQuoteClick);
+      replaceWithCleanButton(btn, handleNewQuoteClick);
     } else if (label === 'topic') {
-      btn.addEventListener('click', handleTopicButtonClick);
+      replaceWithCleanButton(btn, handleTopicButtonClick);
     } else if (label.includes('copy')) {
-      btn.addEventListener('click', handleCopyClick);
+      replaceWithCleanButton(btn, handleCopyClick);
     } else if (label.includes('save')) {
-      btn.addEventListener('click', handleSaveClick);
+      replaceWithCleanButton(btn, handleSaveClick);
     }
   });
 }
