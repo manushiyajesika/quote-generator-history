@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quote Generator with History</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Quote Generator with History</h1>
+
+    <!-- Topic Filter -->
+    <div class="controls">
+      <label for="topicSelect">Topic:</label>
+      <select id="topicSelect">
+        <option value="All">All Topics</option>
+        <option value="Learning">Learning</option>
+        <option value="Work">Work</option>
+        <option value="Creativity">Creativity</option>
+      </select>
+      <button id="newQuoteBtn">New Quote</button>
+    </div>
+
+    <!-- Quote Display Card -->
+    <div class="quote-card">
+      <span id="quoteSource" class="badge">Loading...</span>
+      <span id="quoteTopic" class="badge topic-badge">Topic</span>
+      <p id="quoteText">"Click 'New Quote' to start."</p>
+      <p id="quoteAuthor">— Author</p>
+
+      <div class="actions">
+        <button id="copyBtn">Copy Quote</button>
+        <button id="saveBtn">Save to Favorites</button>
+      </div>
+    </div>
+
+    <!-- Favorites History Section -->
+    <h2>Saved Favorites History</h2>
+    <ul id="favoritesList" class="favorites-list"></ul>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

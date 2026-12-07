@@ -1,0 +1,155 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background-color: #0f172a;
+  color: #f8fafc;
+  padding: 2rem 1rem;
+  display: flex;
+  justify-content: center;
+}
+
+.container {
+  width: 100%;
+  max-width: 680px;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  color: #38bdf8;
+}
+
+h2 {
+  margin: 2rem 0 1rem;
+  font-size: 1.25rem;
+  color: #e2e8f0;
+}
+
+.controls {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+select, button {
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  border: none;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+select {
+  background-color: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #334155;
+}
+
+button {
+  background-color: #38bdf8;
+  color: #0f172a;
+  font-weight: 600;
+  transition: opacity 0.2s;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+.quote-card {
+  background-color: #1e293b;
+  padding: 1.75rem;
+  border-radius: 12px;
+  border: 1px solid #314f78;
+}
+
+.badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background-color: #334155;
+  color: #cbd5e1;
+  margin-right: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.topic-badge {
+  background-color: #0284c7;
+  color: #fff;
+}
+
+#quoteText {
+  font-size: 1.3rem;
+  line-height: 1.6;
+  margin-bottom: 0.75rem;
+}
+
+#quoteAuthor {
+  color: #94a3b8;
+  font-style: italic;
+  margin-bottom: 1.25rem;
+}
+
+.actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+#copyBtn {
+  background-color: #334155;
+  color: #f8fafc;
+}
+
+.favorites-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.favorite-item {
+  background-color: #1e293b;
+  padding: 1rem;
+  border-radius: 8px;
+  border: 1px solid #334155;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.favorite-item p {
+  font-size: 0.95rem;
+  margin-bottom: 0.25rem;
+}
+
+.favorite-item small {
+  color: #94a3b8;
+}
+
+.fav-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.delete-btn {
+  background-color: #ef4444;
+  color: #fff;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.85rem;
+}
+
+.copy-small-btn {
+  background-color: #334155;
+  color: #fff;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.85rem;
+}
